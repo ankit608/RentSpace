@@ -13,6 +13,7 @@ const envSchema = z.object({
     .default("info"),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900_000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
+  DATABASE_URL: z.string().url()
 
 });
 

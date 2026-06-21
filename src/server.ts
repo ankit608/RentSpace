@@ -1,5 +1,7 @@
+import "reflect-metadata";
 import { createServer } from "node:http";
 import { createApp } from "./app.js";
+import { closeDatabase, initializeDatabase } from "./config/database.js";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 
@@ -11,12 +13,13 @@ const shutdownSignals: NodeJS.Signals[] = ["SIGTERM", "SIGINT"];
 function shutdown(signal: NodeJS.Signals): void {
   logger.info({ signal }, "Received shutdown signal");
 
-  server.close((err) => {
+  server.close(async (err) => {
     if (err) {
       logger.error({ err }, "Error during server shutdown");
       process.exit(1);
     }
 
+    await closeDatabase();
     logger.info("HTTP server closed");
     process.exit(0);
   });
@@ -41,9 +44,18 @@ process.on("unhandledRejection", (reason) => {
   process.exit(1);
 });
 
-server.listen(env.PORT, env.HOST, () => {
-  logger.info(
-    { port: env.PORT, host: env.HOST, env: env.NODE_ENV },
-    "Server started",
-  );
+async function bootstrap(): Promise<void> {
+  await initializeDatabase();
+
+  server.listen(env.PORT, env.HOST, () => {
+    logger.info(
+      { port: env.PORT, host: env.HOST, env: env.NODE_ENV },
+      "Server started",
+    );
+  });
+}
+
+bootstrap().catch((err: unknown) => {
+  logger.fatal({ err }, "Failed to start server");
+  process.exit(1);
 });
