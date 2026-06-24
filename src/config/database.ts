@@ -1,22 +1,14 @@
 import "reflect-metadata";
 import { DataSource } from "typeorm";
-import { User } from "../entities/User.js";
+import { Contract, Order, Payment, Property, Room, User } from "../entities/User.js";
 import { env } from "./env.js";
 import { logger } from "./logger.js";
-
-const Enviroment = ()=>{
-    if(env.NODE_ENV === "development"){
-        return true;
-    }
-    return false;
-}
 
 export const AppDataSource = new DataSource({
   type: "postgres",
   url: env.DATABASE_URL,
-  synchronize: Enviroment(),
-  entities: [User],
-  migrations: [import.meta.dirname + "/../migrations/**/*.{ts,js}"],
+  synchronize: false,
+  entities: [User, Property, Contract, Room, Order, Payment],  migrations: [import.meta.dirname + "/../migrations/**/*.{ts,js}"],
 });
 
 export async function initializeDatabase(): Promise<void> {
